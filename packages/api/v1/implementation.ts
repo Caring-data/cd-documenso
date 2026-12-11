@@ -39,6 +39,7 @@ import { createDocumentFromTemplate } from '@documenso/lib/server-only/template/
 import { createDocumentFromTemplateBase64 } from '@documenso/lib/server-only/template/create-document-from-template-base64';
 import { deleteTemplate } from '@documenso/lib/server-only/template/delete-template';
 import { findTemplates } from '@documenso/lib/server-only/template/find-templates';
+import { generateTemplatePreviewPdf } from '@documenso/lib/server-only/template/generate-template-preview-pdf';
 import { getTemplateById } from '@documenso/lib/server-only/template/get-template-by-id';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
@@ -1507,6 +1508,52 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         },
       };
     } catch (err) {
+      return AppError.toRestAPIError(err);
+    }
+  }),
+
+  previewEmbedTemplate: authenticatedMiddleware(async (args, _user, team, { logger }) => {
+    const { externalId } = args.params;
+
+    const templateId = Number(externalId);
+
+    if (Number.isNaN(templateId)) {
+      return {
+        status: 400,
+        body: {
+          message: 'Invalid template ID',
+        },
+      };
+    }
+
+    try {
+      const pdf = await generateTemplatePreviewPdf({
+        templateId,
+        teamId: team.id,
+        context: args.body.context,
+      });
+
+      return {
+        status: 200,
+        body: {
+          pdfBase64: Buffer.from(pdf).toString('base64'),
+        },
+      };
+    } catch (err) {
+      logger.error({
+        error: err,
+        message: 'Error generating embed template preview',
+      });
+
+      if (err instanceof AppError && err.code === AppErrorCode.NOT_FOUND) {
+        return {
+          status: 404,
+          body: {
+            message: 'Template not found',
+          },
+        };
+      }
+
       return AppError.toRestAPIError(err);
     }
   }),

@@ -33,9 +33,11 @@ import {
   ZGetTemplatesQuerySchema,
   ZGetUsersQuerySchema,
   ZNoBodyMutationSchema,
-  ZResendDocumentByEmailSchema,
+  ZPreviewEmbedTemplateRequestSchema,
+  ZPreviewEmbedTemplateResponseSchema,
   ZReplaceEmbedTemplateRequestSchema,
   ZReplaceEmbedTemplateResponseSchema,
+  ZResendDocumentByEmailSchema,
   ZResendDocumentForSigningMutationSchema,
   ZSendDocumentForSigningMutationSchema,
   ZSuccessfulDeleteTemplateResponseSchema,
@@ -188,6 +190,22 @@ export const ApiContractV1 = c.router(
       },
       summary: 'Replace an embedded template',
       description: 'Replace an embedded template with new title and data by externalId',
+    },
+
+    previewEmbedTemplate: {
+      method: 'POST',
+      path: '/api/v1/templates/embed/:externalId/preview',
+      body: ZPreviewEmbedTemplateRequestSchema,
+      responses: {
+        200: ZPreviewEmbedTemplateResponseSchema,
+        400: ZUnsuccessfulResponseSchema,
+        401: ZUnsuccessfulResponseSchema,
+        404: ZUnsuccessfulResponseSchema,
+        500: ZUnsuccessfulResponseSchema,
+      },
+      summary: 'Preview an embedded template',
+      description:
+        'Render the template PDF with only its resident and location fields filled from the given context',
     },
 
     deleteTemplate: {

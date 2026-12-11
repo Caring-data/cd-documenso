@@ -814,3 +814,43 @@ export const ZReplaceEmbedTemplateResponseSchema = ZCreateEmbebedTemplateRespons
 export type TReplaceEmbedTemplateResponseSchema = z.infer<
   typeof ZReplaceEmbedTemplateResponseSchema
 >;
+
+const ZPreviewNamedEntitySchema = z.object({ name: z.string().nullish() }).nullish();
+
+export const ZPreviewEmbedTemplateRequestSchema = z.object({
+  context: z.object({
+    resident: z
+      .object({
+        first_name: z.string().nullish(),
+        last_name: z.string().nullish(),
+        dob: z.string().nullish(),
+        gender_identity: z.string().nullish(),
+      })
+      .nullish(),
+    location: z
+      .object({
+        name: z.string().nullish(),
+        address: z.string().nullish(),
+        city: z.string().nullish(),
+        zip: z.string().nullish(),
+        location_fax: z.string().nullish(),
+        licensing: z.string().nullish(),
+        licensing_name: z.string().nullish(),
+        admin: z.string().nullish(),
+        phone_lic: z.string().nullish(),
+        state: ZPreviewNamedEntitySchema,
+        country: ZPreviewNamedEntitySchema,
+      })
+      .nullish(),
+  }),
+});
+
+export type TPreviewEmbedTemplateRequestSchema = z.infer<typeof ZPreviewEmbedTemplateRequestSchema>;
+
+export const ZPreviewEmbedTemplateResponseSchema = z.object({
+  pdfBase64: z.string(),
+});
+
+export type TPreviewEmbedTemplateResponseSchema = z.infer<
+  typeof ZPreviewEmbedTemplateResponseSchema
+>;

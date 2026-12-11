@@ -85,6 +85,7 @@ import { EmbedEditorFieldNumberForm } from '~/components/forms/embed/embed-edito
 import { EmbedEditorFieldResidentTextForm } from '~/components/forms/embed/embed-editor-field-resident-text-form';
 import { EmbedEditorFieldTextForm } from '~/components/forms/embed/embed-editor-field-text-form';
 
+import { useEmbedOptions } from '../providers/embed-options-provider';
 import { useCurrentEmbedTemplateEditor } from '../providers/embed-template-editor-provider';
 import { getDocumensoTemplateIdFromSecondaryId } from './add-template-settings';
 
@@ -134,6 +135,7 @@ export const EmbedAddTemplateFieldsFormPartial = ({
   onSubmit,
 }: EmbedAddTemplateFieldsFormProps) => {
   const { _ } = useLingui();
+  const { showResidentFields } = useEmbedOptions();
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEmbedTemplateEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
 
@@ -526,9 +528,11 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                   <Trans>Main Fields</Trans>
                 </TabsTrigger>
 
-                <TabsTrigger className="w-full sm:w-auto" value="resident">
-                  <Trans>Resident Fields</Trans>
-                </TabsTrigger>
+                {showResidentFields && (
+                  <TabsTrigger className="w-full sm:w-auto" value="resident">
+                    <Trans>Resident Fields</Trans>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger className="w-full sm:w-auto" value="resident-location">
                   <Trans>Location Fields</Trans>
@@ -627,49 +631,51 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                 </fieldset>
               </TabsContent>
 
-              <TabsContent value="resident">
-                <>
-                  <fieldset disabled={isFieldsDisabled} className="grid grid-cols-2 gap-4">
-                    <FieldButton
-                      type={FieldType.RESIDENT_FIRST_NAME}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={User}
-                      label={<Trans>First Name</Trans>}
-                    />
+              {showResidentFields && (
+                <TabsContent value="resident">
+                  <>
+                    <fieldset disabled={isFieldsDisabled} className="grid grid-cols-2 gap-4">
+                      <FieldButton
+                        type={FieldType.RESIDENT_FIRST_NAME}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={User}
+                        label={<Trans>First Name</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_LAST_NAME}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={User}
-                      label={<Trans>Last Name</Trans>}
-                    />
+                      <FieldButton
+                        type={FieldType.RESIDENT_LAST_NAME}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={User}
+                        label={<Trans>Last Name</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_DOB}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={CalendarDays}
-                      label={<Trans>Date of Birth</Trans>}
-                    />
+                      <FieldButton
+                        type={FieldType.RESIDENT_DOB}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={CalendarDays}
+                        label={<Trans>Date of Birth</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_GENDER_IDENTITY}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={UserCircle2}
-                      label={<Trans>Gender Identity</Trans>}
-                    />
-                  </fieldset>
-                  <div className="mb-1 mt-2 flex items-start gap-1">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 items-center text-zinc-400" />
-                    <span className="inline-flex max-w-full py-0.5 text-sm leading-snug text-zinc-700">
-                      These fields will auto-fill when the document is sent.
-                    </span>
-                  </div>
-                </>
-              </TabsContent>
+                      <FieldButton
+                        type={FieldType.RESIDENT_GENDER_IDENTITY}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={UserCircle2}
+                        label={<Trans>Gender Identity</Trans>}
+                      />
+                    </fieldset>
+                    <div className="mb-1 mt-2 flex items-start gap-1">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 items-center text-zinc-400" />
+                      <span className="inline-flex max-w-full py-0.5 text-sm leading-snug text-zinc-700">
+                        These fields will auto-fill when the document is sent.
+                      </span>
+                    </div>
+                  </>
+                </TabsContent>
+              )}
 
               <TabsContent value="resident-location">
                 <>
