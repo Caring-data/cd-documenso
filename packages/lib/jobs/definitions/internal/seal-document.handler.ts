@@ -474,6 +474,11 @@ export const run = async ({
         metadata: requestMetadata,
       });
 
+      const rejectedRecipient =
+        finalEnvelope.recipients.find(
+          (recipient) => recipient.signingStatus === SigningStatus.REJECTED,
+        ) ?? null;
+
       const result = await storeSignedDocument(
         finalEnvelope,
         base64FinalPdf,
@@ -481,6 +486,7 @@ export const run = async ({
         legacyDocumentId,
         mainRecipient,
         true,
+        rejectedRecipient,
       );
 
       if (result.fileUrl) {

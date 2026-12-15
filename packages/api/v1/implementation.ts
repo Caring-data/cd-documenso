@@ -424,6 +424,14 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
         const documentSigned = logs.find((l) => l.type === 'DOCUMENT_RECIPIENT_COMPLETED');
 
+        const isRejected = recipient.signingStatus === SigningStatus.REJECTED;
+
+        const documentRejected = isRejected
+          ? logs.find((l) => l.type === 'DOCUMENT_RECIPIENT_REJECTED')
+          : undefined;
+
+        const rejectedAt = isRejected ? (documentRejected?.createdAt ?? recipient.signedAt) : null;
+
         const relevantLogs = documentSigned
           ? logs.filter((l) => l.createdAt.getTime() <= documentSigned.createdAt.getTime())
           : logs;
@@ -473,6 +481,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
         const latestEvent =
           documentSigned ??
+          documentRejected ??
           sortedLogs.find((log) => {
             if (log.type !== 'EMAIL_SENT') return true;
             const data = parseData(log.data);
@@ -510,7 +519,11 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           .filter((item, index, self) => self.findIndex((i) => i.type === item.type) === index)
           .filter(Boolean);
 
-        const signatureStatus: 'signed' | 'notSigned' = documentSigned ? 'signed' : 'notSigned';
+        const signatureStatus: 'signed' | 'notSigned' | 'rejected' = documentSigned
+          ? 'signed'
+          : isRejected
+            ? 'rejected'
+            : 'notSigned';
 
         return {
           recipientId: recipient.id,
@@ -529,6 +542,9 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           ipAddress: latestEvent?.ipAddress ?? null,
           signatureStatus,
           status: formatStatus(latestEvent?.type),
+          rejectionReason: isRejected ? (recipient.rejectionReason ?? '') : null,
+          rejectionDate: rejectedAt ? formatDateWithTimeZone(rejectedAt, timezone) : null,
+          rejectedAt: rejectedAt ? rejectedAt.toISOString() : null,
           history,
         };
       });

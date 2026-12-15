@@ -98,8 +98,11 @@ export const ZGetSignatureAuditResponseSchema = z.object({
       resendDate: z.string().nullable(),
       signatureDate: z.string().nullable(),
       signedAt: z.string().nullable(),
-      signatureStatus: z.enum(['signed', 'notSigned']),
+      signatureStatus: z.enum(['signed', 'notSigned', 'rejected']),
       status: z.string().nullable(),
+      rejectionReason: z.string().nullable(),
+      rejectionDate: z.string().nullable(),
+      rejectedAt: z.string().nullable(),
       history: z.array(
         z.object({
           type: z.string(),
