@@ -14,6 +14,7 @@ export const storeSignedDocument = async (
   legacyDocumentId: number,
   recipient: Recipient,
   allSigned: boolean = false,
+  rejectedRecipient: Recipient | null = null,
 ) => {
   const ownerId = String(envelope.ownerId ?? '');
   const documentKey = String(envelope.formKey ?? '');
@@ -51,6 +52,16 @@ export const storeSignedDocument = async (
       signingOrder: allSigned ? null : recipient.signingOrder,
       formType: String(signingContext?.formType || ''),
       module: String(signingContext?.module || ''),
+      ...(rejectedRecipient
+        ? {
+            rejected: true,
+            rejectedRecipientId: String(rejectedRecipient.id),
+            rejectedByEmail: rejectedRecipient.email,
+            rejectedByName: rejectedRecipient.name,
+            rejectionReason: rejectedRecipient.rejectionReason ?? '',
+            rejectedAt: (rejectedRecipient.signedAt ?? new Date()).toISOString(),
+          }
+        : {}),
     };
 
     const response = await fetch(url, {
@@ -101,6 +112,7 @@ export const storeSignedDocument = async (
         recipientEmail: recipient.email,
         pdfUrl,
         allSigned,
+        isRejected: Boolean(rejectedRecipient),
       },
     });
 

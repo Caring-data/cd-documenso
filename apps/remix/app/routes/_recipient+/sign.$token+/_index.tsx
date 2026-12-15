@@ -267,11 +267,6 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
     throw new Response('Not Found', { status: 404 });
   }
 
-  // Check if user rejected the document
-  if (url.searchParams.get('reject') === 'true') {
-    throw redirect(`/sign/${token}/rejected`);
-  }
-
   // Not efficient but works for now until we remove v1.
   const foundRecipient = await prisma.recipient.findFirst({
     where: {
