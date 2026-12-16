@@ -1267,7 +1267,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         internalVersion: 2,
         data: {
           type: EnvelopeType.TEMPLATE,
-          title: fileName,
+          title,
           formKey: key,
           envelopeItems: [
             {
@@ -1481,7 +1481,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         await tx.envelope.update({
           where: { id: envelope.id },
           data: {
-            title: fileName,
+            title,
           },
         });
 

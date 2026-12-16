@@ -55,6 +55,7 @@ export const storeSignedDocument = async (
       ...(rejectedRecipient
         ? {
             rejected: true,
+            documentTitle: envelope.title,
             rejectedRecipientId: String(rejectedRecipient.id),
             rejectedByEmail: rejectedRecipient.email,
             rejectedByName: rejectedRecipient.name,
