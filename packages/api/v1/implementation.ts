@@ -39,6 +39,7 @@ import { createDocumentFromTemplate } from '@documenso/lib/server-only/template/
 import { createDocumentFromTemplateBase64 } from '@documenso/lib/server-only/template/create-document-from-template-base64';
 import { deleteTemplate } from '@documenso/lib/server-only/template/delete-template';
 import { findTemplates } from '@documenso/lib/server-only/template/find-templates';
+import { generateTemplatePreviewPdf } from '@documenso/lib/server-only/template/generate-template-preview-pdf';
 import { getTemplateById } from '@documenso/lib/server-only/template/get-template-by-id';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
@@ -423,6 +424,14 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
         const documentSigned = logs.find((l) => l.type === 'DOCUMENT_RECIPIENT_COMPLETED');
 
+        const isRejected = recipient.signingStatus === SigningStatus.REJECTED;
+
+        const documentRejected = isRejected
+          ? logs.find((l) => l.type === 'DOCUMENT_RECIPIENT_REJECTED')
+          : undefined;
+
+        const rejectedAt = isRejected ? (documentRejected?.createdAt ?? recipient.signedAt) : null;
+
         const relevantLogs = documentSigned
           ? logs.filter((l) => l.createdAt.getTime() <= documentSigned.createdAt.getTime())
           : logs;
@@ -472,6 +481,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
         const latestEvent =
           documentSigned ??
+          documentRejected ??
           sortedLogs.find((log) => {
             if (log.type !== 'EMAIL_SENT') return true;
             const data = parseData(log.data);
@@ -509,7 +519,11 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           .filter((item, index, self) => self.findIndex((i) => i.type === item.type) === index)
           .filter(Boolean);
 
-        const signatureStatus: 'signed' | 'notSigned' = documentSigned ? 'signed' : 'notSigned';
+        const signatureStatus: 'signed' | 'notSigned' | 'rejected' = documentSigned
+          ? 'signed'
+          : isRejected
+            ? 'rejected'
+            : 'notSigned';
 
         return {
           recipientId: recipient.id,
@@ -528,6 +542,9 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           ipAddress: latestEvent?.ipAddress ?? null,
           signatureStatus,
           status: formatStatus(latestEvent?.type),
+          rejectionReason: isRejected ? (recipient.rejectionReason ?? '') : null,
+          rejectionDate: rejectedAt ? formatDateWithTimeZone(rejectedAt, timezone) : null,
+          rejectedAt: rejectedAt ? rejectedAt.toISOString() : null,
           history,
         };
       });
@@ -1250,7 +1267,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         internalVersion: 2,
         data: {
           type: EnvelopeType.TEMPLATE,
-          title: fileName,
+          title,
           formKey: key,
           envelopeItems: [
             {
@@ -1464,7 +1481,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         await tx.envelope.update({
           where: { id: envelope.id },
           data: {
-            title: fileName,
+            title,
           },
         });
 
@@ -1507,6 +1524,52 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         },
       };
     } catch (err) {
+      return AppError.toRestAPIError(err);
+    }
+  }),
+
+  previewEmbedTemplate: authenticatedMiddleware(async (args, _user, team, { logger }) => {
+    const { externalId } = args.params;
+
+    const templateId = Number(externalId);
+
+    if (Number.isNaN(templateId)) {
+      return {
+        status: 400,
+        body: {
+          message: 'Invalid template ID',
+        },
+      };
+    }
+
+    try {
+      const pdf = await generateTemplatePreviewPdf({
+        templateId,
+        teamId: team.id,
+        context: args.body.context,
+      });
+
+      return {
+        status: 200,
+        body: {
+          pdfBase64: Buffer.from(pdf).toString('base64'),
+        },
+      };
+    } catch (err) {
+      logger.error({
+        error: err,
+        message: 'Error generating embed template preview',
+      });
+
+      if (err instanceof AppError && err.code === AppErrorCode.NOT_FOUND) {
+        return {
+          status: 404,
+          body: {
+            message: 'Template not found',
+          },
+        };
+      }
+
       return AppError.toRestAPIError(err);
     }
   }),

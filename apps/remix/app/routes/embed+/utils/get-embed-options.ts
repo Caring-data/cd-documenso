@@ -1,6 +1,7 @@
 export type EmbedOptions = {
   externalId?: string;
   isSystem?: boolean;
+  modules?: string[];
   onTemplateCompleted?: boolean;
   onTemplateReady?: boolean;
   onTemplateError?: boolean;
