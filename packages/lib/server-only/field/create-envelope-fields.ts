@@ -1,7 +1,11 @@
 import { EnvelopeType } from '@prisma/client';
 
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { TEnvelopeFieldAndMeta, TFieldAndMeta } from '@documenso/lib/types/field-meta';
+import {
+  FIELD_META_DEFAULT_VALUES,
+  type TEnvelopeFieldAndMeta,
+  type TFieldAndMeta,
+} from '@documenso/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import { prisma } from '@documenso/prisma';
@@ -129,7 +133,9 @@ export const createEnvelopeFields = async ({
         height: field.height,
         customText: '',
         inserted: false,
-        fieldMeta: field.fieldMeta,
+        fieldMeta:
+          field.fieldMeta ??
+          (envelope.internalVersion === 2 ? FIELD_META_DEFAULT_VALUES[field.type] : undefined),
         envelopeId: envelope.id,
         envelopeItemId: field.envelopeItemId,
         recipientId: field.recipientId,
