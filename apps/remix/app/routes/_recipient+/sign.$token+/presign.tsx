@@ -1,4 +1,5 @@
 import { Trans } from '@lingui/react/macro';
+import { SigningStatus } from '@prisma/client';
 import { FileText, Loader } from 'lucide-react';
 import { useNavigate, useNavigation, useParams } from 'react-router';
 import { redirect } from 'react-router';
@@ -9,6 +10,7 @@ import { isTokenExpired } from '@documenso/lib/utils/token-verification';
 import { prisma } from '@documenso/prisma';
 import { Button } from '@documenso/ui/primitives/button';
 
+import { DocumentSigningRejectDialog } from '~/components/general/document-signing/document-signing-reject-dialog';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
 import type { Route } from './+types/presign';
@@ -38,11 +40,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const recipient = await prisma.recipient.findFirst({
     where: { token },
-    select: { expired: true },
+    select: { expired: true, signingStatus: true },
   });
 
   if (!recipient || (recipient.expired && isTokenExpired(recipient.expired))) {
     throw redirect(`/sign/${token}/expired`);
+  }
+
+  if (recipient.signingStatus === SigningStatus.REJECTED) {
+    throw redirect(`/sign/${token}/rejected`);
   }
 
   const document = await getDocumentAndSenderByToken({
@@ -57,6 +63,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   return superLoaderJson({
     token,
+    documentId: document?.id ?? null,
     title: document?.title ?? null,
     details,
   } as const);
@@ -73,14 +80,9 @@ export default function PreSigningPage() {
   if (!token) return null;
 
   const signDocumentUrl = `/sign/${token}?accessed=true`;
-  const rejectDocumentUrl = `/sign/${token}?reject=true`;
 
   const handleAccept = () => {
     void navigate(signDocumentUrl);
-  };
-
-  const handleDecline = () => {
-    void navigate(rejectDocumentUrl);
   };
 
   if (isNavigating) {
@@ -154,13 +156,20 @@ export default function PreSigningPage() {
           </div>
 
           <div className="flex w-full flex-col gap-4 md:flex-row">
-            <Button
-              variant="outline"
-              className="h-9 w-full border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
-              onClick={handleDecline}
-            >
-              <Trans>I Decline</Trans>
-            </Button>
+            {data?.documentId != null && (
+              <DocumentSigningRejectDialog
+                documentId={data.documentId}
+                token={token}
+                trigger={
+                  <Button
+                    variant="outline"
+                    className="h-9 w-full border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                  >
+                    <Trans>I Decline</Trans>
+                  </Button>
+                }
+              />
+            )}
             <Button
               className="h-9 w-full bg-brand text-white hover:bg-blue-700"
               onClick={handleAccept}
