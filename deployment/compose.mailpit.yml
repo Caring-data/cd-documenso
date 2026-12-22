@@ -1,0 +1,24 @@
+# Non-production only (staging, development). The Jenkinsfile loads this file on top of
+# compose.yml when the environment is not production.
+#
+# Mailpit runs on the same server in its own compose project and only publishes SMTP on the
+# server's 127.0.0.1, so containers cannot reach it through the host. Joining its network lets
+# the app reach it as `mailpit:1025` (NEXT_PRIVATE_SMTP_HOST=mailpit).
+#
+# `default` must stay listed: once a service lists networks it is no longer attached to the
+# default network implicitly, and nginx reaches the app through that one.
+services:
+  app_blue:
+    networks:
+      - default
+      - mailpit
+
+  app_green:
+    networks:
+      - default
+      - mailpit
+
+networks:
+  mailpit:
+    external: true
+    name: mailpit_default
