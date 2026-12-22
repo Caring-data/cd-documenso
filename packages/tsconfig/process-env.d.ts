@@ -79,6 +79,16 @@ declare namespace NodeJS {
 
     RESEND_EMAIL_API_KEY?: string;
     RESEND_EMAIL_FROM?: string;
+    /**
+     * Email delivery: `resend` (default, production) or `smtp` (Mailpit for local/dev/staging).
+     */
+    NEXT_PRIVATE_EMAIL_TRANSPORT?: 'resend' | 'smtp';
+    NEXT_PRIVATE_SMTP_HOST?: string;
+    NEXT_PRIVATE_SMTP_PORT?: string;
+    NEXT_PRIVATE_SMTP_USERNAME?: string;
+    NEXT_PRIVATE_SMTP_PASSWORD?: string;
+    NEXT_PRIVATE_SMTP_SECURE?: string;
+    NEXT_PRIVATE_SMTP_FROM?: string;
 
     NEXT_PRIVATE_USE_PLAYWRIGHT_CERTIFICATE: string;
   }
