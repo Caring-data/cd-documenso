@@ -69,11 +69,18 @@ Ensure the following environment variables are set in your `.env` file:
 
 ### Email per environment
 
-| Environment                   | Branch                   | `.env` email settings                                                  |
-| :---------------------------- | :----------------------- | :--------------------------------------------------------------------- |
-| Production                    | `main`                   | Leave `NEXT_PRIVATE_EMAIL_TRANSPORT` unset (or `resend`). Real emails. |
-| Staging / Development / Local | `staging`, `development` | `NEXT_PRIVATE_EMAIL_TRANSPORT=smtp` + Mailpit `NEXT_PRIVATE_SMTP_*`.   |
+| Environment           | Branch                   | `.env` email settings                                                                                  |
+| :-------------------- | :----------------------- | :----------------------------------------------------------------------------------------------------- |
+| Production            | `main`                   | Leave `NEXT_PRIVATE_EMAIL_TRANSPORT` unset (or `resend`). Real emails.                                 |
+| Staging / Development | `staging`, `development` | `NEXT_PRIVATE_EMAIL_TRANSPORT=smtp`, `NEXT_PRIVATE_SMTP_HOST=mailpit`, `NEXT_PRIVATE_SMTP_PORT=1025`   |
+| Local                 | -                        | `NEXT_PRIVATE_EMAIL_TRANSPORT=smtp`, `NEXT_PRIVATE_SMTP_HOST=127.0.0.1`, `NEXT_PRIVATE_SMTP_PORT=1025` |
 
 Mailpit receives emails on port `1025` (SMTP) and shows them in its web inbox on port `8025`.
+
+On the staging and development servers Mailpit runs in its own compose project and only publishes
+SMTP on the server's `127.0.0.1`, so the app cannot reach it through the host. For those environments
+the `Jenkinsfile` sets `COMPOSE_FILE=compose.yml:compose.mailpit.yml`, which also joins the app
+containers to the `mailpit_default` network so `mailpit:1025` resolves. Production uses `compose.yml`
+only. If `mailpit_default` does not exist on a non-production server, the deploy fails at start.
 
 _Refer to the project's `.env.example` for a complete list of supported variables._

@@ -7,6 +7,10 @@ def branchConfig = [
 def config = branchConfig[env.BRANCH_NAME] ?: branchConfig['development']
 def (DEPLOY_ENV, AGENT_LABEL, DOMAIN_NAME, PORT) = config
 
+// Staging and development also join the Mailpit network so their emails land in Mailpit.
+// Production keeps compose.yml alone and sends real emails through Resend.
+def COMPOSE_FILES = (DEPLOY_ENV == 'production') ? 'compose.yml' : 'compose.yml:compose.mailpit.yml'
+
 pipeline {
     agent { label "${AGENT_LABEL}" }
 
@@ -18,6 +22,8 @@ pipeline {
     environment {
         APP_NAME = 'cd-documenso'
         COMPOSE_PROJECT_NAME = "${APP_NAME}-${DEPLOY_ENV}"
+        // Read by every `docker compose` call below (they all run inside deployment/).
+        COMPOSE_FILE = "${COMPOSE_FILES}"
         NODE_ENV = "${DEPLOY_ENV}"
 
         HEALTH_CHECK_RETRIES = 15
@@ -106,7 +112,7 @@ pipeline {
                         echo "Starting app_${env.TARGET_SLOT}..."
                         docker compose --project-name "${env.COMPOSE_PROJECT_NAME}" \
                             up -d app_${env.TARGET_SLOT}
-                        
+
                         # Check if active slot container exists and is running
                         ACTIVE_SLOT_EXISTS=false
                         if docker compose --project-name "${env.COMPOSE_PROJECT_NAME}" ps app_${env.ACTIVE_SLOT} --format '{{.Name}}' 2>/dev/null | grep -q app_${env.ACTIVE_SLOT}; then
@@ -124,7 +130,7 @@ pipeline {
                                 fi
                             fi
                         fi
-                        
+
                         # Determine which slot nginx should point to
                         if [ "\$ACTIVE_SLOT_EXISTS" = "true" ]; then
                             NGINX_TARGET_SLOT="${env.ACTIVE_SLOT}"
@@ -133,7 +139,7 @@ pipeline {
                             NGINX_TARGET_SLOT="${env.TARGET_SLOT}"
                             echo "Active slot doesn't exist, nginx will point to target slot: \${NGINX_TARGET_SLOT}"
                         fi
-                        
+
                         # Configure nginx to point to the correct slot before starting
                         if ! docker compose --project-name "${env.COMPOSE_PROJECT_NAME}" ps nginx --format '{{.Name}}' 2>/dev/null | grep -q nginx || \
                            ! docker compose --project-name "${env.COMPOSE_PROJECT_NAME}" ps nginx --format '{{.Status}}' 2>/dev/null | grep -q 'Up'; then
@@ -144,11 +150,11 @@ pipeline {
                             sed -i "s/app_blue:3002/app_\${NGINX_TARGET_SLOT}:3002/g" nginx/conf.d/app.conf || true
                             echo "\${NGINX_TARGET_SLOT}" > nginx/conf.d/active_slot.txt || true
                         fi
-                        
+
                         echo "Starting nginx..."
                         docker compose --project-name "${env.COMPOSE_PROJECT_NAME}" \
                             up -d nginx
-                        
+
                         # Wait for nginx to be stable (not restarting)
                         echo "Waiting for nginx to be ready..."
                         sleep 5
@@ -167,7 +173,7 @@ pipeline {
                             echo "Waiting for nginx... (\$i/20) - Status: \$NGINX_STATUS"
                             sleep 2
                         done
-                        
+
                         echo "Containers started"
                     """
                 }
