@@ -50,17 +50,30 @@ A `Jenkinsfile` is provided in the `deployment/` directory to automate the build
 
 Ensure the following environment variables are set in your `.env` file:
 
-| Variable                                | Description                                                                     |
-| :-------------------------------------- | :------------------------------------------------------------------------------ |
-| `DOCKER_TAG`                            | The image tag to deploy (e.g., `latest`, `main-a1b2c3d`).                       |
-| `PORT`                                  | Application port (default: 3002).                                               |
-| `NEXTAUTH_SECRET`                       | Secret for NextAuth.                                                            |
-| `NEXT_PRIVATE_ENCRYPTION_KEY`           | Primary encryption key (32 chars).                                              |
-| `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` | Secondary encryption key (32 chars).                                            |
-| `NEXT_PUBLIC_WEBAPP_URL`                | Public URL of the app.                                                          |
-| `NEXT_PRIVATE_DATABASE_URL`             | Database connection string.                                                     |
-| `NEXT_PRIVATE_NOTIFY_ENDPOINT`          | Base URL of the Notify service (e.g. `https://notify-it.com/notify/services/`). |
-| `NEXT_PRIVATE_NOTIFY_EMAIL`             | Notify service authentication email / username.                                 |
-| `NEXT_PRIVATE_NOTIFY_PASSWORD`          | Notify service authentication password / token.                                 |
+| Variable                                | Description                                                            |
+| :-------------------------------------- | :--------------------------------------------------------------------- |
+| `DOCKER_TAG`                            | The image tag to deploy (e.g., `latest`, `main-a1b2c3d`).              |
+| `PORT`                                  | Application port (default: 3002).                                      |
+| `NEXTAUTH_SECRET`                       | Secret for NextAuth.                                                   |
+| `NEXT_PRIVATE_ENCRYPTION_KEY`           | Primary encryption key (32 chars).                                     |
+| `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` | Secondary encryption key (32 chars).                                   |
+| `NEXT_PUBLIC_WEBAPP_URL`                | Public URL of the app.                                                 |
+| `NEXT_PRIVATE_DATABASE_URL`             | Database connection string.                                            |
+| `NEXT_PRIVATE_EMAIL_TRANSPORT`          | `resend` (default, production) or `smtp` (Mailpit, non-production).    |
+| `RESEND_EMAIL_API_KEY`                  | Resend API key. Required when the transport is `resend`.               |
+| `RESEND_EMAIL_FROM`                     | Sender, e.g. `Caring Data <notifications@caringdata.com>`.             |
+| `NEXT_PRIVATE_SMTP_HOST`                | SMTP host when the transport is `smtp` (e.g. `127.0.0.1` for Mailpit). |
+| `NEXT_PRIVATE_SMTP_PORT`                | SMTP port (default `1025`, Mailpit's SMTP port).                       |
+| `NEXT_PRIVATE_SMTP_USERNAME`            | SMTP username. Leave empty when the server needs no login (Mailpit).   |
+| `NEXT_PRIVATE_SMTP_PASSWORD`            | SMTP password. Leave empty when the server needs no login (Mailpit).   |
+
+### Email per environment
+
+| Environment                   | Branch                   | `.env` email settings                                                  |
+| :---------------------------- | :----------------------- | :--------------------------------------------------------------------- |
+| Production                    | `main`                   | Leave `NEXT_PRIVATE_EMAIL_TRANSPORT` unset (or `resend`). Real emails. |
+| Staging / Development / Local | `staging`, `development` | `NEXT_PRIVATE_EMAIL_TRANSPORT=smtp` + Mailpit `NEXT_PRIVATE_SMTP_*`.   |
+
+Mailpit receives emails on port `1025` (SMTP) and shows them in its web inbox on port `8025`.
 
 _Refer to the project's `.env.example` for a complete list of supported variables._

@@ -1,13 +1,30 @@
 import { LogCategory, LogLevel } from '@prisma/client';
+import { createTransport } from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 import { Resend } from 'resend';
 
 import { env } from '@documenso/lib/utils/env';
 
 import { createLog } from '../lib/utils/createLog';
 
+/**
+ * Which service delivers the emails:
+ * - `resend` (default): production. Real emails are sent through Resend.
+ * - `smtp`: local, development and staging. Emails go to an SMTP catch-all such as
+ *   Mailpit, so they are caught in its inbox and never reach real recipients.
+ */
+const EMAIL_TRANSPORT = (env('NEXT_PRIVATE_EMAIL_TRANSPORT') || 'resend').trim().toLowerCase();
+
 const RESEND_API_KEY = env('RESEND_EMAIL_API_KEY');
 const RESEND_FROM_EMAIL = env('RESEND_EMAIL_FROM');
 const RESEND_API_URL = 'https://api.resend.com';
+
+const SMTP_HOST = env('NEXT_PRIVATE_SMTP_HOST');
+const SMTP_PORT = Number(env('NEXT_PRIVATE_SMTP_PORT') || 1025);
+const SMTP_USERNAME = env('NEXT_PRIVATE_SMTP_USERNAME');
+const SMTP_PASSWORD = env('NEXT_PRIVATE_SMTP_PASSWORD');
+const SMTP_SECURE = env('NEXT_PRIVATE_SMTP_SECURE') === 'true';
+const SMTP_FROM_EMAIL = env('NEXT_PRIVATE_SMTP_FROM') || RESEND_FROM_EMAIL;
 
 const MAX_SEND_ATTEMPTS = 2;
 const RETRY_DELAY_MS = 1_000;
@@ -123,12 +140,124 @@ const validateNotifyConfig = async () => {
   }
 };
 
+let smtpTransporter: Transporter | null = null;
+
+const getSmtpTransporter = (): Transporter => {
+  if (!smtpTransporter) {
+    smtpTransporter = createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_SECURE,
+      auth: SMTP_USERNAME ? { user: SMTP_USERNAME, pass: SMTP_PASSWORD ?? '' } : undefined,
+    });
+  }
+
+  return smtpTransporter;
+};
+
+const validateSmtpConfig = async () => {
+  if (!SMTP_HOST || !SMTP_FROM_EMAIL) {
+    await createLog({
+      level: LogLevel.INFO,
+      category: LogCategory.EMAIL,
+      action: 'notify_smtp_config_missing',
+      message: 'SMTP configuration is missing',
+      data: {
+        hasHost: !!SMTP_HOST,
+        hasFromEmail: !!SMTP_FROM_EMAIL,
+      },
+    });
+
+    throw new EmailDeliveryError(
+      'SMTP is not properly configured. Please set NEXT_PRIVATE_SMTP_HOST and NEXT_PRIVATE_SMTP_FROM (or RESEND_EMAIL_FROM)',
+    );
+  }
+};
+
+const sendEmailWithSmtp = async (to: EmailRecipient, subject: string, html: string) => {
+  await validateSmtpConfig();
+
+  let lastError: Error | null = null;
+
+  for (let attempt = 1; attempt <= MAX_SEND_ATTEMPTS; attempt += 1) {
+    try {
+      const info = await getSmtpTransporter().sendMail({
+        from: SMTP_FROM_EMAIL,
+        to: to.name ? { name: to.name, address: to.email } : to.email,
+        subject,
+        html,
+      });
+
+      return {
+        success: true,
+        id: info.messageId,
+      };
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+    }
+
+    // Wrong credentials will not fix themselves; anything else (e.g. the SMTP server
+    // briefly unreachable) gets one more try after a short pause.
+    const isAuthError = readString(lastError, 'code') === 'EAUTH';
+
+    if (isAuthError || attempt >= MAX_SEND_ATTEMPTS) {
+      break;
+    }
+
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, RETRY_DELAY_MS);
+    });
+  }
+
+  const errorMessage = lastError?.message ?? 'Email sending failed without an identifiable error';
+
+  await createLog({
+    level: LogLevel.ERROR,
+    category: LogCategory.EMAIL,
+    action: 'notify_smtp_email_failed',
+    message: 'SMTP server did not accept the email after all attempts',
+    data: {
+      error: {
+        name: lastError?.name ?? 'UnknownEmailError',
+        message: errorMessage,
+        code: readString(lastError, 'code'),
+        responseCode: readProperty(lastError, 'responseCode') ?? null,
+      },
+      mailTo: to.email,
+      subject,
+      smtpHost: SMTP_HOST,
+    },
+  });
+
+  throw new EmailDeliveryError(`SMTP error: ${errorMessage}`);
+};
+
 export const sendEmailWithNotify = async (
   to: EmailRecipient,
   subject: string,
   html: string,
   options: SendEmailOptions = {},
 ) => {
+  if (EMAIL_TRANSPORT === 'smtp') {
+    return await sendEmailWithSmtp(to, subject, html);
+  }
+
+  if (EMAIL_TRANSPORT !== 'resend') {
+    await createLog({
+      level: LogLevel.ERROR,
+      category: LogCategory.EMAIL,
+      action: 'notify_transport_invalid',
+      message: 'Unknown email transport configured',
+      data: {
+        transport: EMAIL_TRANSPORT,
+      },
+    });
+
+    throw new EmailDeliveryError(
+      `Unknown NEXT_PRIVATE_EMAIL_TRANSPORT "${EMAIL_TRANSPORT}". Use "resend" or "smtp"`,
+    );
+  }
+
   await validateNotifyConfig();
 
   const resend = new Resend(RESEND_API_KEY!);
