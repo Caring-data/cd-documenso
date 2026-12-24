@@ -69,6 +69,8 @@ export const FRIENDLY_FIELD_TYPE: Record<FieldType, MessageDescriptor> = {
   [FieldType.RESIDENT_LOCATION_LICENSING_NAME]: msg`Licensing Name`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME]: msg`Admin Name`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE]: msg`Admin Phone`,
+  [FieldType.RESIDENT_LOCATION_TYPE]: msg`Facility Type`,
+  [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL]: msg`Admin Email`,
 };
 
 export interface DocumentFlowStep {

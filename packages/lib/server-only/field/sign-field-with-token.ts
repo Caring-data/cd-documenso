@@ -404,6 +404,14 @@ export const signFieldWithToken = async ({
               type,
               data: updatedField.customText,
             }))
+            .with(FieldType.RESIDENT_LOCATION_TYPE, (type) => ({
+              type,
+              data: updatedField.customText,
+            }))
+            .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL, (type) => ({
+              type,
+              data: updatedField.customText,
+            }))
             .exhaustive(),
           fieldSecurity: derivedRecipientActionAuth
             ? {

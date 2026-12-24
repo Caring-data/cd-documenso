@@ -274,6 +274,8 @@ export const extractFieldInsertionValues = ({
             FieldType.RESIDENT_LOCATION_LICENSING_NAME,
             FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME,
             FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE,
+            FieldType.RESIDENT_LOCATION_TYPE,
+            FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL,
           ),
         },
         (fieldValue) => {
