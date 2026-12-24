@@ -84,6 +84,8 @@ const FieldSettingsTypeTranslations: Record<FieldType, MessageDescriptor> = {
   [FieldType.RESIDENT_LOCATION_LICENSING_NAME]: msg`Licensing Name Settings`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME]: msg`Admin Name Settings`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE]: msg`Admin Phone Settings`,
+  [FieldType.RESIDENT_LOCATION_TYPE]: msg`Facility Type Settings`,
+  [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL]: msg`Admin Email Settings`,
 };
 
 export const EnvelopeEditorFieldsPage = () => {
@@ -431,6 +433,18 @@ export const EnvelopeEditorFieldsPage = () => {
                       />
                     ))
                     .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE, () => (
+                      <EditorFieldTextForm
+                        value={selectedField?.fieldMeta as TTextFieldMeta | undefined}
+                        onValueChange={(value) => updateSelectedFieldMeta(value)}
+                      />
+                    ))
+                    .with(FieldType.RESIDENT_LOCATION_TYPE, () => (
+                      <EditorFieldTextForm
+                        value={selectedField?.fieldMeta as TTextFieldMeta | undefined}
+                        onValueChange={(value) => updateSelectedFieldMeta(value)}
+                      />
+                    ))
+                    .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL, () => (
                       <EditorFieldTextForm
                         value={selectedField?.fieldMeta as TTextFieldMeta | undefined}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}

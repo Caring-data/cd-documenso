@@ -841,6 +841,8 @@ export const ZPreviewEmbedTemplateRequestSchema = z.object({
         licensing_name: z.string().nullish(),
         admin: z.string().nullish(),
         phone_lic: z.string().nullish(),
+        admin_email: z.string().nullish(),
+        facility_type: z.string().nullish(),
         state: ZPreviewNamedEntitySchema,
         country: ZPreviewNamedEntitySchema,
       })

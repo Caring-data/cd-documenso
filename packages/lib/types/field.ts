@@ -305,6 +305,22 @@ export type TFieldResidentLocationAdministratorPhone = z.infer<
   typeof ZFieldResidentLocationAdministratorPhoneSchema
 >;
 
+export const ZFieldResidentLocationTypeSchema = BaseFieldSchemaUsingNumbers.extend({
+  type: z.literal(FieldType.RESIDENT_LOCATION_TYPE),
+  fieldMeta: ZTextFieldMeta,
+});
+
+export type TFieldResidentLocationType = z.infer<typeof ZFieldResidentLocationTypeSchema>;
+
+export const ZFieldResidentLocationAdministratorEmailSchema = BaseFieldSchemaUsingNumbers.extend({
+  type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL),
+  fieldMeta: ZTextFieldMeta,
+});
+
+export type TFieldResidentLocationAdministratorEmail = z.infer<
+  typeof ZFieldResidentLocationAdministratorEmailSchema
+>;
+
 /**
  * The full field schema which will enforce all types and meta fields.
  */
@@ -335,6 +351,8 @@ export const ZFullFieldSchema = z.discriminatedUnion('type', [
   ZFieldResidentLocationLicensingNameSchema,
   ZFieldResidentLocationAdministratorNameSchema,
   ZFieldResidentLocationAdministratorPhoneSchema,
+  ZFieldResidentLocationTypeSchema,
+  ZFieldResidentLocationAdministratorEmailSchema,
 ]);
 
 export type TFullFieldSchema = z.infer<typeof ZFullFieldSchema>;

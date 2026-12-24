@@ -341,6 +341,14 @@ export const ZFieldAndMetaSchema = z.discriminatedUnion('type', [
     type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE),
     fieldMeta: ZTextFieldMeta.optional(),
   }),
+  z.object({
+    type: z.literal(FieldType.RESIDENT_LOCATION_TYPE),
+    fieldMeta: ZTextFieldMeta.optional(),
+  }),
+  z.object({
+    type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL),
+    fieldMeta: ZTextFieldMeta.optional(),
+  }),
 ]);
 
 export type TFieldAndMeta = z.infer<typeof ZFieldAndMetaSchema>;
@@ -453,6 +461,8 @@ export const FIELD_META_DEFAULT_VALUES: Record<FieldType, TFieldMetaSchema> = {
   [FieldType.RESIDENT_LOCATION_LICENSING_NAME]: FIELD_TEXT_META_DEFAULT_VALUES,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME]: FIELD_TEXT_META_DEFAULT_VALUES,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE]: FIELD_TEXT_META_DEFAULT_VALUES,
+  [FieldType.RESIDENT_LOCATION_TYPE]: FIELD_TEXT_META_DEFAULT_VALUES,
+  [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL]: FIELD_TEXT_META_DEFAULT_VALUES,
 } as const;
 
 export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion('type', [
@@ -562,6 +572,14 @@ export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('RESIDENT_LOCATION_ADMINISTRATOR_PHONE' as FieldType),
+    fieldMeta: ZTextFieldMeta.optional().default(FIELD_TEXT_META_DEFAULT_VALUES),
+  }),
+  z.object({
+    type: z.literal('RESIDENT_LOCATION_TYPE' as FieldType),
+    fieldMeta: ZTextFieldMeta.optional().default(FIELD_TEXT_META_DEFAULT_VALUES),
+  }),
+  z.object({
+    type: z.literal('RESIDENT_LOCATION_ADMINISTRATOR_EMAIL' as FieldType),
     fieldMeta: ZTextFieldMeta.optional().default(FIELD_TEXT_META_DEFAULT_VALUES),
   }),
 ]);

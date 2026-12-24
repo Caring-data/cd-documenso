@@ -671,6 +671,14 @@ export const createDocumentFromDirectTemplate = async ({
                 type,
                 data: field.customText,
               }))
+              .with(FieldType.RESIDENT_LOCATION_TYPE, (type) => ({
+                type,
+                data: field.customText,
+              }))
+              .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL, (type) => ({
+                type,
+                data: field.customText,
+              }))
               .exhaustive(),
             fieldSecurity: derivedRecipientActionAuth
               ? {
