@@ -3,8 +3,10 @@ import { Suspense, lazy, startTransition, useCallback, useEffect, useRef, useSta
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRevalidator } from 'react-router';
 
+import { TEMPLATE_RECIPIENTS_QUERY_KEY } from '@documenso/lib/client-only/hooks/use-get-template-recipients';
 import { EnvelopeRenderProvider } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { AppError } from '@documenso/lib/errors/app-error';
 import type { TRecipientActionAuthTypes } from '@documenso/lib/types/document-auth';
@@ -75,6 +77,7 @@ type ClientInnerProps = {
 function ClientInner({ envelopeId, externalId, initialEnvelope }: ClientInnerProps) {
   const { t } = useLingui();
   const { revalidate } = useRevalidator();
+  const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(1);
   const { isSystem } = useEmbedOptions();
 
@@ -101,7 +104,10 @@ function ClientInner({ envelopeId, externalId, initialEnvelope }: ClientInnerPro
   const { mutateAsync: updateTemplateSettings, isPending: _isPending } =
     trpc.template.updateTemplateSettingsByExternalId.useMutation({
       onSuccess: async (data) => {
-        await revalidate();
+        await Promise.all([
+          revalidate(),
+          queryClient.invalidateQueries({ queryKey: [TEMPLATE_RECIPIENTS_QUERY_KEY] }),
+        ]);
 
         // Update the envelope in the provider with the new recipients
         editorFields.setSelectedRecipient(null);
@@ -316,6 +322,7 @@ function ClientInner({ envelopeId, externalId, initialEnvelope }: ClientInnerPro
               <AddTemplateSettingsFormPartial
                 onSubmit={onAddGeneralSettings}
                 envelope={envelope}
+                isSystem={isSystem}
                 flowStep={templateFlow.general}
               />
               <EmbedAddTemplateFieldsFormPartial

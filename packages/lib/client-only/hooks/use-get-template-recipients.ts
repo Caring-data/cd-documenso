@@ -11,6 +11,8 @@ export type TemplateRecipient = {
   contactCategoryKey?: string | null;
 };
 
+export const TEMPLATE_RECIPIENTS_QUERY_KEY = 'template-recipients';
+
 const getFormsSegment = (isSystem?: boolean) => (isSystem === true ? 'system-forms' : 'forms');
 
 export const useGetTemplateRecipients = (
@@ -23,7 +25,7 @@ export const useGetTemplateRecipients = (
   return useQuery<TemplateRecipient[]>({
     enabled: !!templateKey && !!documensoTemplateId,
 
-    queryKey: ['template-recipients', templateKey, documensoTemplateId, isSystem],
+    queryKey: [TEMPLATE_RECIPIENTS_QUERY_KEY, templateKey, documensoTemplateId, isSystem],
 
     queryFn: async () => {
       const baseUrl = env('NEXT_PUBLIC_CD_SERVICE_URL');
