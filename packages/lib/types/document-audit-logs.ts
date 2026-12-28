@@ -378,6 +378,14 @@ export const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
         type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE),
         data: z.string(),
       }),
+      z.object({
+        type: z.literal(FieldType.RESIDENT_LOCATION_TYPE),
+        data: z.string(),
+      }),
+      z.object({
+        type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL),
+        data: z.string(),
+      }),
     ]),
     fieldSecurity: z.preprocess(
       (input) => {

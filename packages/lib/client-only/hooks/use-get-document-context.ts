@@ -32,6 +32,8 @@ type LocationContext = {
   licensing_name?: string | null;
   admin?: string | null;
   phone_lic?: string | null;
+  admin_email?: string | null;
+  facility_type?: string | null;
   status?: string | null;
   deleted_at?: Date | string | null;
   state?: LocationState | null;

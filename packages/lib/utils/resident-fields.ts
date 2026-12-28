@@ -20,6 +20,8 @@ export type TResidentFieldsContext = {
     licensing_name?: string | null;
     admin?: string | null;
     phone_lic?: string | null;
+    admin_email?: string | null;
+    facility_type?: string | null;
     state?: { name?: string | null } | null;
     country?: { name?: string | null } | null;
   } | null;
@@ -41,6 +43,8 @@ const RESIDENT_FIELD_TYPES: readonly FieldType[] = [
   FieldType.RESIDENT_LOCATION_LICENSING_NAME,
   FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME,
   FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE,
+  FieldType.RESIDENT_LOCATION_TYPE,
+  FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL,
 ];
 
 const toStr = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -100,6 +104,10 @@ export const getResidentValue = (
       return toStr(location?.admin);
     case FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE:
       return toStr(location?.phone_lic);
+    case FieldType.RESIDENT_LOCATION_TYPE:
+      return toStr(location?.facility_type);
+    case FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL:
+      return toStr(location?.admin_email);
     default:
       return '';
   }

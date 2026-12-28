@@ -2703,6 +2703,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
                 'RESIDENT_LOCATION_LICENSING_NAME',
                 'RESIDENT_LOCATION_ADMINISTRATOR_NAME',
                 'RESIDENT_LOCATION_ADMINISTRATOR_PHONE',
+                'RESIDENT_LOCATION_TYPE',
+                'RESIDENT_LOCATION_ADMINISTRATOR_EMAIL',
                 () => ({
                   success: true,
                   data: undefined,

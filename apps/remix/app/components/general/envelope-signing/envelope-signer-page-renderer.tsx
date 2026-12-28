@@ -76,6 +76,8 @@ const RESIDENT_LOCATION_FIELD_TYPES = new Set<FieldType>([
   FieldType.RESIDENT_LOCATION_LICENSING_NAME,
   FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME,
   FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE,
+  FieldType.RESIDENT_LOCATION_TYPE,
+  FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL,
 ]);
 
 const buildResidentAutoFillPayload = (
@@ -118,6 +120,10 @@ const buildResidentAutoFillPayload = (
       return { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME, value: residentValue };
     case FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE:
       return { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE, value: residentValue };
+    case FieldType.RESIDENT_LOCATION_TYPE:
+      return { type: FieldType.RESIDENT_LOCATION_TYPE, value: residentValue };
+    case FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL:
+      return { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL, value: residentValue };
     default:
       return null;
   }
@@ -466,6 +472,12 @@ export default function EnvelopeSignerPageRenderer() {
           void handleResidentFieldClick(field);
         })
         .with({ type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE }, (field) => {
+          void handleResidentFieldClick(field);
+        })
+        .with({ type: FieldType.RESIDENT_LOCATION_TYPE }, (field) => {
+          void handleResidentFieldClick(field);
+        })
+        .with({ type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL }, (field) => {
           void handleResidentFieldClick(field);
         })
         /**
