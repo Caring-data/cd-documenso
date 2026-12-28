@@ -8,6 +8,7 @@ import { FieldType, RecipientRole } from '@prisma/client';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
 import {
   Building,
+  Building2,
   CalendarDays,
   CheckSquare,
   ChevronDown,
@@ -85,6 +86,7 @@ import { EmbedEditorFieldNumberForm } from '~/components/forms/embed/embed-edito
 import { EmbedEditorFieldResidentTextForm } from '~/components/forms/embed/embed-editor-field-resident-text-form';
 import { EmbedEditorFieldTextForm } from '~/components/forms/embed/embed-editor-field-text-form';
 
+import { useEmbedOptions } from '../providers/embed-options-provider';
 import { useCurrentEmbedTemplateEditor } from '../providers/embed-template-editor-provider';
 import { getDocumensoTemplateIdFromSecondaryId } from './add-template-settings';
 
@@ -122,6 +124,8 @@ const FieldSettingsTypeTranslations: Record<FieldType, MessageDescriptor> = {
   [FieldType.RESIDENT_LOCATION_LICENSING_NAME]: msg`Location Licensing Name Settings`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME]: msg`Location Admin Name Settings`,
   [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE]: msg`Location Admin Phone Settings`,
+  [FieldType.RESIDENT_LOCATION_TYPE]: msg`Location Facility Type Settings`,
+  [FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL]: msg`Location Admin Email Settings`,
 };
 
 export type EmbedAddTemplateFieldsFormProps = {
@@ -134,18 +138,20 @@ export const EmbedAddTemplateFieldsFormPartial = ({
   onSubmit,
 }: EmbedAddTemplateFieldsFormProps) => {
   const { _ } = useLingui();
+  const { isSystem, showResidentFields } = useEmbedOptions();
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEmbedTemplateEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
 
   const documensoTemplateId = getDocumensoTemplateIdFromSecondaryId(envelope.secondaryId);
 
-  const { data: categories } = useGetContactCategories(undefined, {
+  const { data: categories } = useGetContactCategories(isSystem, {
     templateKey: envelope.formKey,
     documensoTemplateId,
   });
   const { data: recipientsFromApi } = useGetTemplateRecipients(
     envelope.formKey ?? undefined,
     documensoTemplateId,
+    isSystem,
   );
 
   const recipients = envelope.recipients;
@@ -526,9 +532,11 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                   <Trans>Main Fields</Trans>
                 </TabsTrigger>
 
-                <TabsTrigger className="w-full sm:w-auto" value="resident">
-                  <Trans>Resident Fields</Trans>
-                </TabsTrigger>
+                {showResidentFields && (
+                  <TabsTrigger className="w-full sm:w-auto" value="resident">
+                    <Trans>Resident Fields</Trans>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger className="w-full sm:w-auto" value="resident-location">
                   <Trans>Location Fields</Trans>
@@ -627,49 +635,51 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                 </fieldset>
               </TabsContent>
 
-              <TabsContent value="resident">
-                <>
-                  <fieldset disabled={isFieldsDisabled} className="grid grid-cols-2 gap-4">
-                    <FieldButton
-                      type={FieldType.RESIDENT_FIRST_NAME}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={User}
-                      label={<Trans>First Name</Trans>}
-                    />
+              {showResidentFields && (
+                <TabsContent value="resident">
+                  <>
+                    <fieldset disabled={isFieldsDisabled} className="grid grid-cols-2 gap-4">
+                      <FieldButton
+                        type={FieldType.RESIDENT_FIRST_NAME}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={User}
+                        label={<Trans>First Name</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_LAST_NAME}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={User}
-                      label={<Trans>Last Name</Trans>}
-                    />
+                      <FieldButton
+                        type={FieldType.RESIDENT_LAST_NAME}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={User}
+                        label={<Trans>Last Name</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_DOB}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={CalendarDays}
-                      label={<Trans>Date of Birth</Trans>}
-                    />
+                      <FieldButton
+                        type={FieldType.RESIDENT_DOB}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={CalendarDays}
+                        label={<Trans>Date of Birth</Trans>}
+                      />
 
-                    <FieldButton
-                      type={FieldType.RESIDENT_GENDER_IDENTITY}
-                      selectedField={selectedField}
-                      onSelect={setSelectedField}
-                      icon={UserCircle2}
-                      label={<Trans>Gender Identity</Trans>}
-                    />
-                  </fieldset>
-                  <div className="mb-1 mt-2 flex items-start gap-1">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 items-center text-zinc-400" />
-                    <span className="inline-flex max-w-full py-0.5 text-sm leading-snug text-zinc-700">
-                      These fields will auto-fill when the document is sent.
-                    </span>
-                  </div>
-                </>
-              </TabsContent>
+                      <FieldButton
+                        type={FieldType.RESIDENT_GENDER_IDENTITY}
+                        selectedField={selectedField}
+                        onSelect={setSelectedField}
+                        icon={UserCircle2}
+                        label={<Trans>Gender Identity</Trans>}
+                      />
+                    </fieldset>
+                    <div className="mb-1 mt-2 flex items-start gap-1">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 items-center text-zinc-400" />
+                      <span className="inline-flex max-w-full py-0.5 text-sm leading-snug text-zinc-700">
+                        These fields will auto-fill when the document is sent.
+                      </span>
+                    </div>
+                  </>
+                </TabsContent>
+              )}
 
               <TabsContent value="resident-location">
                 <>
@@ -688,6 +698,14 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                       onSelect={setSelectedField}
                       icon={Flag}
                       label={<Trans>State</Trans>}
+                    />
+
+                    <FieldButton
+                      type={FieldType.RESIDENT_LOCATION_TYPE}
+                      selectedField={selectedField}
+                      onSelect={setSelectedField}
+                      icon={Building2}
+                      label={<Trans>Facility Type</Trans>}
                     />
 
                     <FieldButton
@@ -760,6 +778,14 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                       onSelect={setSelectedField}
                       icon={Phone}
                       label={<Trans>Admin Phone</Trans>}
+                    />
+
+                    <FieldButton
+                      type={FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL}
+                      selectedField={selectedField}
+                      onSelect={setSelectedField}
+                      icon={Mail}
+                      label={<Trans>Admin Email</Trans>}
                     />
                   </fieldset>
                   <div className="mb-1 mt-2 flex items-start gap-1">
@@ -937,6 +963,18 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                       />
                     ))
                     .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE, () => (
+                      <EmbedEditorFieldTextForm
+                        value={selectedFieldFromEditor?.fieldMeta as TTextFieldMeta | undefined}
+                        onValueChange={(value) => updateSelectedFieldMeta(value)}
+                      />
+                    ))
+                    .with(FieldType.RESIDENT_LOCATION_TYPE, () => (
+                      <EmbedEditorFieldTextForm
+                        value={selectedFieldFromEditor?.fieldMeta as TTextFieldMeta | undefined}
+                        onValueChange={(value) => updateSelectedFieldMeta(value)}
+                      />
+                    ))
+                    .with(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL, () => (
                       <EmbedEditorFieldTextForm
                         value={selectedFieldFromEditor?.fieldMeta as TTextFieldMeta | undefined}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}

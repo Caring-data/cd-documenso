@@ -25,24 +25,27 @@ import { CommandDialog } from '@documenso/ui/primitives/command';
 
 import { fieldButtonList } from '~/components/general/envelope-editor/envelope-editor-fields-drag-drop';
 
+import { useEmbedOptions } from '../providers/embed-options-provider';
 import { useCurrentEmbedTemplateEditor } from '../providers/embed-template-editor-provider';
 import { getDocumensoTemplateIdFromSecondaryId } from './add-template-settings';
 import { EmbedRecipientSelectorCommand } from './embed-recipient-selector';
 
 export default function EmbedFieldsPageRenderer() {
   const { t, i18n } = useLingui();
+  const { isSystem } = useEmbedOptions();
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEmbedTemplateEditor();
   const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
   const documensoTemplateId = getDocumensoTemplateIdFromSecondaryId(envelope.secondaryId);
 
-  const { data: categories } = useGetContactCategories(undefined, {
+  const { data: categories } = useGetContactCategories(isSystem, {
     templateKey: envelope.formKey,
     documensoTemplateId,
   });
   const { data: recipientsFromApi } = useGetTemplateRecipients(
     envelope.formKey ?? undefined,
     documensoTemplateId,
+    isSystem,
   );
 
   const interactiveTransformer = useRef<Transformer | null>(null);

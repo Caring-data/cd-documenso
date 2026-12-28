@@ -1220,6 +1220,16 @@ msgstr "Acciones Administrativas"
 #: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
 #: packages/lib/utils/fields.ts
 #: packages/ui/primitives/document-flow/types.ts
+msgid "Admin Email"
+msgstr "Correo electrónico del administrador"
+
+#: apps/remix/app/components/general/envelope-editor/envelope-editor-fields-page.tsx
+msgid "Admin Email Settings"
+msgstr "Configuración del correo electrónico del administrador"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+#: packages/lib/utils/fields.ts
+#: packages/ui/primitives/document-flow/types.ts
 msgid "Admin Name"
 msgstr "Nombre del administrador"
 
@@ -3507,6 +3517,24 @@ msgstr "El documento ya está cargado"
 #: apps/remix/app/routes/_recipient+/sign.$token+/complete.tsx
 msgid "Document is preparing..."
 msgstr "El documento se está preparando..."
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+#: packages/lib/utils/fields.ts
+#: packages/ui/primitives/document-flow/types.ts
+msgid "Facility Type"
+msgstr "Tipo de instalación"
+
+#: apps/remix/app/components/general/envelope-editor/envelope-editor-fields-page.tsx
+msgid "Facility Type Settings"
+msgstr "Configuración del tipo de instalación"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+msgid "Location Admin Email Settings"
+msgstr "Configuración del correo electrónico del administrador del lugar"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+msgid "Location Facility Type Settings"
+msgstr "Configuración del tipo de instalación del lugar"
 
 #: apps/remix/app/routes/_recipient+/sign.$token+/complete.tsx
 msgid "The document could not be processed"
