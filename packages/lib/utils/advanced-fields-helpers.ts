@@ -1,6 +1,6 @@
 import { type Field, FieldType } from '@prisma/client';
 
-import { ZFieldMetaSchema } from '../types/field-meta';
+import { ZDateFieldMeta, ZFieldMetaSchema } from '../types/field-meta';
 
 // Currently it seems that the majority of fields have advanced fields for font reasons.
 // This array should only contain fields that have an optional setting in the fieldMeta.
@@ -12,6 +12,7 @@ export const ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING: FieldType[] = [
   FieldType.CHECKBOX,
   FieldType.SIGNATURE,
   FieldType.FREE_SIGNATURE,
+  FieldType.CALENDAR,
 ];
 
 /**
@@ -21,6 +22,14 @@ export const isRequiredField = (field: Field) => {
   // All fields without the optional metadata are assumed to be required.
   if (!ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING.includes(field.type)) {
     return true;
+  }
+
+  // Calendar fields were always required before the optional setting existed, so they
+  // stay required unless explicitly marked as optional.
+  if (field.type === FieldType.CALENDAR) {
+    const parsedCalendarMeta = ZDateFieldMeta.safeParse(field.fieldMeta);
+
+    return !parsedCalendarMeta.success || parsedCalendarMeta.data.required !== false;
   }
 
   // Not sure why fieldMeta can be optional for advanced fields, but it is.
