@@ -1215,6 +1215,16 @@ msgstr "Admin Actions"
 #: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
 #: packages/lib/utils/fields.ts
 #: packages/ui/primitives/document-flow/types.ts
+msgid "Admin Email"
+msgstr "Admin Email"
+
+#: apps/remix/app/components/general/envelope-editor/envelope-editor-fields-page.tsx
+msgid "Admin Email Settings"
+msgstr "Admin Email Settings"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+#: packages/lib/utils/fields.ts
+#: packages/ui/primitives/document-flow/types.ts
 msgid "Admin Name"
 msgstr "Admin Name"
 
@@ -4383,6 +4393,16 @@ msgstr "External ID"
 msgid "Extracting contact details"
 msgstr "Extracting contact details"
 
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+#: packages/lib/utils/fields.ts
+#: packages/ui/primitives/document-flow/types.ts
+msgid "Facility Type"
+msgstr "Facility Type"
+
+#: apps/remix/app/components/general/envelope-editor/envelope-editor-fields-page.tsx
+msgid "Facility Type Settings"
+msgstr "Facility Type Settings"
+
 #: apps/remix/app/components/general/webhook-logs-sheet.tsx
 #: apps/remix/app/routes/_authenticated+/t.$teamUrl+/settings.webhooks.$id._index.tsx
 msgid "Failed"
@@ -5375,6 +5395,10 @@ msgid "Location Address Settings"
 msgstr "Location Address Settings"
 
 #: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+msgid "Location Admin Email Settings"
+msgstr "Location Admin Email Settings"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
 msgid "Location Admin Name Settings"
 msgstr "Location Admin Name Settings"
 
@@ -5397,6 +5421,10 @@ msgstr "Location Country"
 #: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
 msgid "Location Country Settings"
 msgstr "Location Country Settings"
+
+#: apps/remix/app/routes/embed+/components/template-flow/add-template-fields.tsx
+msgid "Location Facility Type Settings"
+msgstr "Location Facility Type Settings"
 
 #: packages/ui/primitives/document-flow/types.ts
 msgid "Location Fax"

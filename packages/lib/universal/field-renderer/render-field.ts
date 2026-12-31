@@ -105,6 +105,8 @@ export const renderField = ({
       FieldType.RESIDENT_LOCATION_LICENSING_NAME,
       FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME,
       FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE,
+      FieldType.RESIDENT_LOCATION_TYPE,
+      FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL,
       () => renderGenericTextFieldElement(field, options),
     )
     .with(FieldType.CHECKBOX, () => renderCheckboxFieldElement(field, options))

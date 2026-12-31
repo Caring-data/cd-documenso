@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro';
-import { FieldType } from '@prisma/client';
+import { FieldType, SigningStatus } from '@prisma/client';
 import { XCircle } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, redirect } from 'react-router';
 
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
@@ -13,7 +13,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 
 import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
-import { truncateTitle } from '~/utils/truncate-title';
 
 import type { Route } from './+types/rejected';
 
@@ -35,8 +34,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response('Not Found', { status: 404 });
   }
 
-  const truncatedTitle = truncateTitle(document.title);
-
   const [fields, recipient] = await Promise.all([
     getFieldsForToken({ token }),
     getRecipientByToken({ token }).catch(() => null),
@@ -44,6 +41,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   if (!recipient) {
     throw new Response('Not Found', { status: 404 });
+  }
+
+  if (recipient.signingStatus !== SigningStatus.REJECTED) {
+    throw redirect(`/sign/${token}`);
   }
 
   const isDocumentAccessValid = await isRecipientAuthorized({
@@ -62,7 +63,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     return {
       isDocumentAccessValid: true,
       recipientReference,
-      truncatedTitle,
+      documentTitle: document.title,
     };
   }
 
@@ -77,39 +78,43 @@ export default function RejectedSigningPage({ loaderData }: Route.ComponentProps
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
 
-  const { isDocumentAccessValid, recipientReference, truncatedTitle } = loaderData;
+  const { isDocumentAccessValid, recipientReference, documentTitle } = loaderData;
 
   if (!isDocumentAccessValid) {
     return <DocumentSigningAuthPageView email={recipientReference} />;
   }
 
   return (
-    <div className="flex flex-col items-center pt-24 lg:pt-36 xl:pt-44">
-      <Badge variant="neutral" size="default" className="mb-6 rounded-xl border bg-transparent">
-        {truncatedTitle}
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center px-4 text-center md:min-h-[calc(100dvh-6rem)]">
+      <Badge
+        variant="neutral"
+        size="default"
+        className="mb-6 h-auto max-w-2xl whitespace-normal break-words rounded-xl border bg-transparent py-1 text-center"
+      >
+        {documentTitle}
       </Badge>
 
       <div className="flex flex-col items-center">
-        <div className="flex items-center gap-x-4">
-          <XCircle className="text-destructive h-10 w-10" />
+        <div className="flex items-center justify-center gap-x-4">
+          <XCircle className="h-10 w-10 shrink-0 text-destructive" />
 
-          <h2 className="max-w-[35ch] text-center text-2xl font-semibold leading-normal md:text-3xl lg:text-4xl">
+          <h2 className="text-2xl font-semibold leading-normal md:text-3xl lg:text-4xl">
             <Trans>Document Rejected</Trans>
           </h2>
         </div>
 
-        <div className="text-destructive mt-4 flex items-center text-center text-sm">
+        <div className="mt-4 text-sm text-destructive">
           <Trans>You have rejected this document</Trans>
         </div>
 
-        <p className="text-muted-foreground mt-6 max-w-[60ch] text-center text-sm">
+        <p className="mt-6 max-w-[60ch] text-sm text-muted-foreground">
           <Trans>
             The document owner has been notified of your decision. They may contact you with further
             instructions if necessary.
           </Trans>
         </p>
 
-        <p className="text-muted-foreground mt-2 max-w-[60ch] text-center text-sm">
+        <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">
           <Trans>No further action is required from you at this time.</Trans>
         </p>
 

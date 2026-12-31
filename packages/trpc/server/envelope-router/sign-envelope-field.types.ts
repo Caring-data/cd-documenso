@@ -125,6 +125,14 @@ export const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
     type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE),
     value: z.string().nullable(),
   }),
+  z.object({
+    type: z.literal(FieldType.RESIDENT_LOCATION_TYPE),
+    value: z.string().nullable(),
+  }),
+  z.object({
+    type: z.literal(FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL),
+    value: z.string().nullable(),
+  }),
 ]);
 
 export const ZSignEnvelopeFieldRequestSchema = z.object({

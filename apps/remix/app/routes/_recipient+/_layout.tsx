@@ -28,7 +28,7 @@ export default function RecipientLayout({ matches }: Route.ComponentProps) {
   );
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       {!hideHeader && sessionData?.user && <AuthenticatedHeader />}
 
       <main

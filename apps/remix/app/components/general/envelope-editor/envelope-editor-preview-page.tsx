@@ -215,6 +215,8 @@ export const EnvelopeEditorPreviewPage = () => {
             { type: FieldType.RESIDENT_LOCATION_LICENSING_NAME },
             { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_NAME },
             { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_PHONE },
+            { type: FieldType.RESIDENT_LOCATION_TYPE },
+            { type: FieldType.RESIDENT_LOCATION_ADMINISTRATOR_EMAIL },
             () => ({
               customText: '',
             }),
