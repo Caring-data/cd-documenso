@@ -11,17 +11,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@documenso/ui/primitives/select';
+import { Switch } from '@documenso/ui/primitives/switch';
 
 type DateFieldAdvancedSettingsProps = {
   fieldState: DateFieldMeta;
   handleFieldChange: (key: keyof DateFieldMeta, value: string | boolean) => void;
   handleErrors: (errors: string[]) => void;
+  showRequiredSetting?: boolean;
 };
 
 export const DateFieldAdvancedSettings = ({
   fieldState,
   handleFieldChange,
   handleErrors,
+  showRequiredSetting = false,
 }: DateFieldAdvancedSettingsProps) => {
   const { t } = useLingui();
 
@@ -64,7 +67,7 @@ export const DateFieldAdvancedSettings = ({
         <Input
           id="fontSize"
           type="number"
-          className="bg-background mt-2"
+          className="mt-2 bg-background"
           placeholder={t`Field font size`}
           value={fieldState.fontSize}
           onChange={(e) => handleInput('fontSize', e.target.value)}
@@ -82,7 +85,7 @@ export const DateFieldAdvancedSettings = ({
           value={fieldState.textAlign}
           onValueChange={(value) => handleInput('textAlign', value)}
         >
-          <SelectTrigger className="bg-background mt-2">
+          <SelectTrigger className="mt-2 bg-background">
             <SelectValue placeholder={t`Select text align`} />
           </SelectTrigger>
 
@@ -93,6 +96,19 @@ export const DateFieldAdvancedSettings = ({
           </SelectContent>
         </Select>
       </div>
+
+      {showRequiredSetting && (
+        <div className="flex flex-row items-center gap-2">
+          <Switch
+            className="bg-background"
+            checked={fieldState.required ?? true}
+            onCheckedChange={(checked) => handleInput('required', checked)}
+          />
+          <Label>
+            <Trans>Required field</Trans>
+          </Label>
+        </div>
+      )}
     </div>
   );
 };
