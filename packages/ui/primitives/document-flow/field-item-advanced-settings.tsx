@@ -101,6 +101,7 @@ const getDefaultState = (fieldType: FieldType): FieldMeta => {
         type: 'date',
         fontSize: 12,
         textAlign: 'left',
+        required: true,
       };
     case FieldType.TEXT:
       return {
@@ -201,7 +202,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fieldMeta]);
 
-    const { scheduleSave } = useAutoSave(onAutoSave || (async () => { }));
+    const { scheduleSave } = useAutoSave(onAutoSave || (async () => {}));
 
     const handleAutoSave = () => {
       if (errors.length === 0) {
@@ -318,6 +319,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
             ))
             .with(FieldType.CALENDAR, () => (
               <DateFieldAdvancedSettings
+                showRequiredSetting
                 fieldState={fieldState}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}

@@ -359,6 +359,15 @@ export const FIELD_DATE_META_DEFAULT_VALUES: TDateFieldMeta = {
   textAlign: 'left',
 };
 
+/**
+ * Newly added calendar fields are optional. Calendar fields without an explicit `required`
+ * value are treated as required, see `isRequiredField`.
+ */
+export const FIELD_CALENDAR_META_DEFAULT_VALUES: TDateFieldMeta = {
+  ...FIELD_DATE_META_DEFAULT_VALUES,
+  required: false,
+};
+
 export const FIELD_TEXT_META_DEFAULT_VALUES: TTextFieldMeta = {
   type: 'text',
   fontSize: DEFAULT_FIELD_FONT_SIZE,
@@ -440,7 +449,7 @@ export const FIELD_META_DEFAULT_VALUES: Record<FieldType, TFieldMetaSchema> = {
   [FieldType.NAME]: FIELD_NAME_META_DEFAULT_VALUES,
   [FieldType.EMAIL]: FIELD_EMAIL_META_DEFAULT_VALUES,
   [FieldType.DATE]: FIELD_DATE_META_DEFAULT_VALUES,
-  [FieldType.CALENDAR]: FIELD_DATE_META_DEFAULT_VALUES,
+  [FieldType.CALENDAR]: FIELD_CALENDAR_META_DEFAULT_VALUES,
   [FieldType.TEXT]: FIELD_TEXT_META_DEFAULT_VALUES,
   [FieldType.NUMBER]: FIELD_NUMBER_META_DEFAULT_VALUES,
   [FieldType.RADIO]: FIELD_RADIO_META_DEFAULT_VALUES,
@@ -492,6 +501,7 @@ export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal(FieldType.CALENDAR),
+    // Shared with update requests, so do not default `required` to false here.
     fieldMeta: ZDateFieldMeta.optional().default(FIELD_DATE_META_DEFAULT_VALUES),
   }),
   z.object({

@@ -74,6 +74,7 @@ import { useStep } from '@documenso/ui/primitives/stepper';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@documenso/ui/primitives/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 
+import { EditorFieldCalendarForm } from '~/components/forms/editor/editor-field-calendar-form';
 import { EditorFieldCheckboxForm } from '~/components/forms/editor/editor-field-checkbox-form';
 import { EditorFieldDateForm } from '~/components/forms/editor/editor-field-date-form';
 import { EditorFieldEmailForm } from '~/components/forms/editor/editor-field-email-form';
@@ -831,7 +832,7 @@ export const EmbedAddTemplateFieldsFormPartial = ({
                       />
                     ))
                     .with(FieldType.CALENDAR, () => (
-                      <EditorFieldDateForm
+                      <EditorFieldCalendarForm
                         value={selectedFieldFromEditor?.fieldMeta as TDateFieldMeta | undefined}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
