@@ -36,6 +36,7 @@ import { Separator } from '@documenso/ui/primitives/separator';
 
 import { AiFeaturesEnableDialog } from '~/components/dialogs/ai-features-enable-dialog';
 import { AiFieldDetectionDialog } from '~/components/dialogs/ai-field-detection-dialog';
+import { EditorFieldCalendarForm } from '~/components/forms/editor/editor-field-calendar-form';
 import { EditorFieldCheckboxForm } from '~/components/forms/editor/editor-field-checkbox-form';
 import { EditorFieldDateForm } from '~/components/forms/editor/editor-field-date-form';
 import { EditorFieldDropdownForm } from '~/components/forms/editor/editor-field-dropdown-form';
@@ -359,7 +360,7 @@ export const EnvelopeEditorFieldsPage = () => {
                       />
                     ))
                     .with(FieldType.CALENDAR, () => (
-                      <EditorFieldDateForm
+                      <EditorFieldCalendarForm
                         value={selectedField?.fieldMeta as TDateFieldMeta | undefined}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
